@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puskar | Motion Gallery</title>
+    <style>
+        :root {
+            --bg-black: #030303;
+            --neon-blue: #00f2ff;
+            --neon-purple: #9d00ff;
+            --premium-gold: #f5af19;
+            --radius: 30px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-black); color: white; overflow-x: hidden; }
+
+        /* --- 1. PREMIUM INTRO SCREEN --- */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: transform 1s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+
+        /* Moving Abstract Background */
+        .premium-bg {
+            position: absolute;
+            width: 200%; height: 200%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 100px 100px;
+            transform: rotate(-15deg);
+            animation: bgScroll 60s linear infinite;
+            z-index: 1;
+        }
+
+        .gradient-light {
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(157,0,255,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(50px);
+            animation: lightPulse 8s infinite alternate;
+            z-index: 2;
+        }
+
+        .intro-content { position: relative; z-index: 10; text-align: center; }
+
+        .name-text {
+            font-size: clamp(3rem, 15vw, 7rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 25px;
+            background: linear-gradient(to bottom, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            animation: textEntrance 1.5s forwards 0.5s;
+        }
+
+        /* --- 2. MAIN SCROLLING GALLERY --- */
+        #gallery-section {
+            display: none; /* Initially hidden */
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            background: #08080a;
+        }
+
+        /* Horizontal Scroll Track */
+        .scroller-track {
+            display: flex;
+            gap: 40px;
+            padding: 0 100px;
+            will-change: transform;
+            transition: transform 0.1s linear; /* Smooth mouse follow */
+        }
+
+        /* --- 3. PHOTO CARD & POPUP --- */
+        .photo-card {
+            position: relative;
+            flex-shrink: 0;
+            width: 350px;
+            height: 500px;
+            border-radius: var(--radius);
+            background: #111;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.6s;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .photo-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius);
+            transition: 0.6s;
+        }
+
+        /* Popup Info (Hidden initially) */
+        .photo-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 20px;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: 0.4s 0.2s; /* Delayed appearance */
+            text-align: center;
+            z-index: 5;
+        }
+
+        /* --- 4. HOVER & POPUP ANIMATIONS --- */
+        .photo-card:hover {
+            transform: scale(1.1) translateY(-30px) rotate(-2deg);
+            box-shadow: 0 30px 80px rgba(0,0,0,1), 0 0 40px rgba(157,0,255,0.3);
+            z-index: 100;
+        }
+
+        .photo-card:hover .photo-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- 5. COLORFUL BORDER ANIMATION (SNAKE EFFECT) --- */
+        .photo-card::before,
+        .photo-card::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: calc(var(--radius) + 4px);
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple), var(--premium-gold), var(--neon-blue));
+            background-size: 400%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .photo-card::after {
+            filter: blur(20px); /* The outer glow */
+        }
+
+        .photo-card:hover::before,
+        .photo-card:hover::after {
+            opacity: 1;
+            animation: snakeBorder 4s linear infinite;
+        }
+
+        /* KEYFRAMES */
+        @keyframes bgScroll { 0% { background-position: 0 0; } 100% { background-position: 2000px 2000px; } }
+        @keyframes lightPulse { 0%, 100% { transform: scale(1); opacity: 0.15; } 50% { transform: scale(1.2); opacity: 0.3; } }
+        @keyframes textEntrance { 0% { opacity: 0; transform: translateY(50px) skewX(-10deg); filter: blur(10px); } 100% { opacity: 1; transform: translateY(0) skewX(0); filter: blur(0); } }
+        @keyframes snakeBorder { 0% { background-position: 0% 50%; } 100% { background-position: 400% 50%; } }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 768px) {
+            #gallery-section { overflow-x: scroll; } /* Touch scroll on mobile */
+            .scroller-track { padding: 0 20px; }
+            .photo-card { width: 280px; height: 400px; }
+            .name-text { letter-spacing: 10px; }
+        }
+        :root {
+            --bg-deep: #020202;
+            --neon-cyan: #00f2ff;
+            --neon-magenta: #ff00c8;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg-deep); color: white; overflow: hidden; }
+
+        /* --- LUXURY INTRO SCREEN --- */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+
+        /* Moving Glass Shards Background */
+        .glass-shard {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: floatShard 20s infinite linear;
+            z-index: 1;
+        }
+
+        .shard-1 { width: 300px; height: 300px; top: -10%; left: 10%; clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%); }
+        .shard-2 { width: 400px; height: 400px; bottom: -5%; right: 5%; clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%); animation-delay: -5s; }
+
+        /* Animated Glowing Orbs */
+        .glow-orb {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            z-index: 2;
+            animation: pulseGlow 8s infinite alternate;
+        }
+        .orb-cyan { background: var(--neon-cyan); top: -20%; right: -10%; }
+        .orb-magenta { background: var(--neon-magenta); bottom: -20%; left: -10%; animation-delay: -4s; }
+
+        .intro-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        /* --- ONE-BY-ONE PRINT ANIMATION --- */
+        .name-text {
+            font-size: clamp(3.5rem, 18vw, 8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(30px) scale(0.5);
+            filter: blur(10px);
+            background: linear-gradient(to bottom, #fff, #888);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: letterReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .sub-text {
+            margin-top: 20px;
+            font-size: 1rem;
+            letter-spacing: 12px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn 1.5s forwards 2.5s; /* Appears after name prints */
+        }
+
+        /* --- KEYFRAMES --- */
+        @keyframes letterReveal {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+                text-shadow: 0 0 20px rgba(0, 242, 255, 0.5);
+            }
+        }
+
+        @keyframes floatShard {
+            0% { transform: rotate(0deg) translate(0, 0); }
+            100% { transform: rotate(360deg) translate(50px, 100px); }
+        }
+
+        @keyframes pulseGlow {
+            0% { transform: scale(1); opacity: 0.2; }
+            100% { transform: scale(1.3); opacity: 0.4; }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 0.7; transform: translateY(0); }
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 768px) {
+            .name-text { letter-spacing: 5px; gap: 2px; }
+            .sub-text { letter-spacing: 6px; font-size: 0.8rem; }
+        }
+        .photo-card:hover .photo-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #gallery-section, #galleryy-section {
+    display: flex; /* Must be flex to align tracks */
+    width: 100vw;
+    overflow: hidden;
+}
+
+.scroller-track {
+    display: flex; /* Must be flex so images go side-by-side */
+    flex-wrap: nowrap; 
+}
+
+
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="glow-orb orb-cyan"></div>
+        <div class="glow-orb orb-magenta"></div>
+        <div class="glass-shard shard-1"></div>
+        <div class="glass-shard shard-2"></div>
+
+        <div class="intro-content">
+            <h1 class="name-text" id="typewriter">
+                </h1>
+            <p class="sub-text">Couture Photography</p>
+        </div>
+    </div>
+
+    <main id="gallery-section">
+        <div class="scroller-track" id="track">
+            
+            <div class="photo-card"><img src="a.jpg"><div class="photo-info"><h3>Urban Exploration</h3><p>Cityscapes captured at night</p></div></div>
+            <div class="photo-card"><img src="b.jpg"><div class="photo-info"><h3>Ocean Waves</h3><p>The power of the Pacific</p></div></div>
+            <div class="photo-card"><img src="c.jpg"><div class="photo-info"><h3>Desert Gold</h3><p>Golden Hour in Sahara</p></div></div>
+            <div class="photo-card"><img src="d.jpg"><div class="photo-info"><h3>Mountain Peak</h3><p>Above the clouds</p></div></div>
+            <div class="photo-card"><img src="e.jpg"><div class="photo-info"><h3>Forest Light</h3><p>Beams through the canopy</p></div></div>
+            <div class="photo-card"><img src="f.jpg"><div class="photo-info"><h3>Street Soul</h3><p>Candid portraiture</p></div></div>
+            <div class="photo-card"><img src="g.jpg"><div class="photo-info"><h3>Neon Nights</h3><p>Cyberpunk aesthetics</p></div></div>
+
+        </div>
+        
+    </main>
+     <main id="galleryy-section">
+        <div class="scroller-track" id="trackk">
+            
+            <div class="photo-card"><img src="h.jpg"><div class="photo-info"><h3>Urban Exploration</h3><p>Cityscapes captured at night</p></div></div>
+            <div class="photo-card"><img src="i.jpg"><div class="photo-info"><h3>Ocean Waves</h3><p>The power of the Pacific</p></div></div>
+            <div class="photo-card"><img src="j.jpg"><div class="photo-info"><h3>Desert Gold</h3><p>Golden Hour in Sahara</p></div></div>
+            <div class="photo-card"><img src="k.png"><div class="photo-info"><h3>Mountain Peak</h3><p>Above the clouds</p></div></div>
+            <div class="photo-card"><img src="a.jpg"><div class="photo-info"><h3>Forest Light</h3><p>Beams through the canopy</p></div></div>
+            <div class="photo-card"><img src="d.jpg"><div class="photo-info"><h3>Street Soul</h3><p>Candid portraiture</p></div></div>
+            <div class="photo-card"><img src="g.jpg"><div class="photo-info"><h3>Neon Nights</h3><p>Cyberpunk aesthetics</p></div></div>
+
+        </div>
+        
+    </main>
+
+    <script>
+       const intro = document.getElementById('intro-screen');
+const typewriterContainer = document.getElementById('typewriter');
+
+// Select both gallery containers and both tracks
+const gallery1 = document.getElementById('gallery-section');
+const track1 = document.getElementById('track');
+const gallery2 = document.getElementById('galleryy-section');
+const track2 = document.getElementById('trackk');
+
+const name = "PUSKAR";
+
+// 1. Manage Intro Transition
+function startTyping() {
+    name.split('').forEach((char, index) => {
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.classList.add('letter');
+        span.style.animationDelay = `${index * 0.3}s`;
+        typewriterContainer.appendChild(span);
+    });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    startTyping();
+
+    setTimeout(() => {
+        const introScreen = document.getElementById('intro-screen');
+        introScreen.style.transform = 'scale(1.5)';
+        introScreen.style.opacity = '0';
+
+        setTimeout(() => {
+            introScreen.remove();
+            // Ensure galleries are visible and body allows scrolling if needed
+            gallery1.style.display = 'flex';
+            gallery2.style.display = 'flex';
+            document.body.style.overflow = 'auto';
+        }, 1200);
+    }, 5000);
+});
+
+// 2. Continuous Mouse-Driven Horizontal Scroll for BOTH tracks
+window.addEventListener('mousemove', (e) => {
+    // Percentage of mouse across the window (0.0 to 1.0)
+    const mouseXPercent = e.clientX / window.innerWidth;
+
+    // Function to calculate and apply movement
+    const applyScroll = (track) => {
+        if (!track) return;
+        
+        // Use scrollWidth to get the full length of the images
+        const trackWidth = track.scrollWidth;
+        const scrollableDistance = trackWidth - window.innerWidth;
+
+        // Only scroll if the content is wider than the screen
+        if (scrollableDistance > 0) {
+            const targetTranslate = -(scrollableDistance * mouseXPercent);
+            track.style.transform = `translateX(${targetTranslate}px)`;
+        }
+    };
+
+    // Apply logic to both tracks
+    applyScroll(track1);
+    applyScroll(track2);
+});
+    </script>
+</body>
+</html>
